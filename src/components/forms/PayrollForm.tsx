@@ -20,6 +20,8 @@ import { AccountNumberField } from '../fields/AccountNumberField';
 import { AccountOwnerField } from '../fields/AccountOwnerField';
 import { AccountValidationResult } from '../fields/AccountValidationResult';
 import { AddressField } from '../fields/AddressField';
+import { KtpAddressField } from '../fields/KtpAddressField';
+import { MotherNameField } from '../fields/MotherNameField';
 import { BankField } from '../fields/BankField';
 import { BirthDateField } from '../fields/BirthDateField';
 import { BirthPlaceField } from '../fields/BirthPlaceField';
@@ -73,6 +75,19 @@ const stepFields = {
     'villageCode',
     'villageName',
     'postalCode',
+    'motherName',
+    'addressKtpSameAsDomicile',
+    'ktpAddress',
+    'ktpAddressDetail',
+    'ktpProvinceCode',
+    'ktpProvinceName',
+    'ktpRegencyCode',
+    'ktpRegencyName',
+    'ktpDistrictCode',
+    'ktpDistrictName',
+    'ktpVillageCode',
+    'ktpVillageName',
+    'ktpPostalCode',
   ],
   2: [
     'placement',
@@ -89,8 +104,7 @@ const stepFields = {
     'ownershipStatus',
     'powerOfAttorneyFile',
   ],
-  3: ['ktpFile', 'familyCardFile', 'dataAgreement'],
-} as const;
+  3: ['ktpFile', 'familyCardFile', 'dataAgreement'],} as const;
 
 type PersistedPayrollValues = Partial<Omit<PayrollFormValues, 'ktpFile' | 'familyCardFile' | 'powerOfAttorneyFile'>>;
 
@@ -103,6 +117,7 @@ function getEmptyFormValues(): DefaultValues<PayrollFormValues> {
   return {
     email: '',
     fullName: '',
+    motherName: '',
     address: '',
     addressDetail: '',
     provinceCode: '',
@@ -114,6 +129,18 @@ function getEmptyFormValues(): DefaultValues<PayrollFormValues> {
     villageCode: '',
     villageName: '',
     postalCode: '',
+    addressKtpSameAsDomicile: false,
+    ktpAddress: '',
+    ktpAddressDetail: '',
+    ktpProvinceCode: '',
+    ktpProvinceName: '',
+    ktpRegencyCode: '',
+    ktpRegencyName: '',
+    ktpDistrictCode: '',
+    ktpDistrictName: '',
+    ktpVillageCode: '',
+    ktpVillageName: '',
+    ktpPostalCode: '',
     nik: '',
     birthPlaceCode: '',
     birthPlace: '',
@@ -423,6 +450,19 @@ export function PayrollForm() {
           email: values.email,
           fullName: values.fullName,
           address: values.address,
+          addressKtpSameAsDomicile: values.addressKtpSameAsDomicile,
+          ktpAddress: values.ktpAddress,
+          ktpAddressDetail: values.ktpAddressDetail,
+          ktpProvinceCode: values.ktpProvinceCode,
+          ktpProvinceName: values.ktpProvinceName,
+          ktpRegencyCode: values.ktpRegencyCode,
+          ktpRegencyName: values.ktpRegencyName,
+          ktpDistrictCode: values.ktpDistrictCode,
+          ktpDistrictName: values.ktpDistrictName,
+          ktpVillageCode: values.ktpVillageCode,
+          ktpVillageName: values.ktpVillageName,
+          ktpPostalCode: values.ktpPostalCode,
+          motherName: values.motherName,
           addressDetail: values.addressDetail,
           provinceCode: values.provinceCode,
           provinceName: values.provinceName,
@@ -507,6 +547,7 @@ export function PayrollForm() {
           <StepCard>
             <EmailField register={register} error={errors.email?.message} />
             <FullNameField register={register} setValue={setValue} error={errors.fullName?.message} />
+            <MotherNameField register={register} setValue={setValue} error={errors.motherName?.message} />
             <NikField register={register} setValue={setValue} error={errors.nik?.message} />
             <PhoneField register={register} setValue={setValue} error={errors.phone?.message} />
             <BirthPlaceField setValue={setValue} watch={watch} error={errors.birthPlaceCode?.message || errors.birthPlace?.message || errors.birthPlaceProvince?.message} />
@@ -519,6 +560,15 @@ export function PayrollForm() {
 
           <StepCard title="Alamat Domisili" icon={<MapPin className="h-5 w-5 text-[#f2ca50]" />}>
             <AddressField register={register} setValue={setValue} watch={watch} errors={errors} />
+            <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-[#e5e2e1] md:col-span-2">
+              <input type="checkbox" className="mt-1 h-4 w-4 accent-[#f2ca50]" {...register('addressKtpSameAsDomicile')} />
+              <span><span className="font-semibold">Alamat KTP sama dengan Alamat Domisili</span><span className="mt-1 block text-xs text-[#b9b3ad]">Jika dicentang, alamat domisili juga digunakan sebagai alamat KTP.</span></span>
+            </label>
+            {!watch('addressKtpSameAsDomicile') ? (
+              <StepCard title="Alamat KTP" icon={<MapPin className="h-5 w-5 text-[#f2ca50]" />}>
+                <KtpAddressField register={register} setValue={setValue} watch={watch} errors={errors} />
+              </StepCard>
+            ) : null}
           </StepCard>
         </div>
       ) : null}
