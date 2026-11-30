@@ -42,6 +42,8 @@ export function AddressField({
   const regencies = useRegencies(provinceCode);
   const districts = useDistricts(regencyCode);
   const villages = useVillages(districtCode);
+  const selectedVillage = villages.data?.find((item) => item.code === values.villageCode);
+  const villagePostalCodes = (selectedVillage?.postal_codes ?? []).filter((code) => /^\d{5}$/.test(code));
 
   useEffect(() => {
     setValue('address', composeAddress({ addressDetail, villageName, districtName, regencyName, provinceName, postalCode }), { shouldValidate: true });
@@ -129,19 +131,31 @@ export function AddressField({
             const selected = villages.data?.find((item) => item.code === selectedValue);
             setValue('villageCode', selected?.code ?? '', { shouldValidate: true });
             setValue('villageName', selected?.name ?? '', { shouldValidate: true });
-            setValue('postalCode', selected?.postal_codes?.[0] ?? '', { shouldValidate: true });
+            const postalCodes = (selected?.postal_codes ?? []).filter((code) => /^\d{5}$/.test(code));
+            setValue('postalCode', postalCodes.length === 1 ? postalCodes[0] : '', { shouldValidate: true });
           }}
         />
       </FieldShell>
 
       <FieldShell label="Kode Pos" error={errors.postalCode?.message}>
-        <input
-          className={inputClass}
-          inputMode="numeric"
-          maxLength={5}
-          value={postalCode}
-          onChange={(event) => setValue('postalCode', event.target.value.replace(/\D/g, ''), { shouldValidate: true })}
-        />
+        {villagePostalCodes.length > 1 ? (
+          <SearchableSelect
+            value={postalCode}
+            placeholder="Pilih kode pos"
+            searchPlaceholder="Cari kode pos"
+            options={villagePostalCodes.map((code) => ({ value: code, label: code }))}
+            onChange={(value) => setValue('postalCode', value, { shouldValidate: true })}
+          />
+        ) : (
+          <input
+            className={inputClass}
+            inputMode="numeric"
+            maxLength={5}
+            value={postalCode}
+            onChange={(event) => setValue('postalCode', event.target.value.replace(/\D/g, ''), { shouldValidate: true })}
+          />
+        )}
+        {villagePostalCodes.length === 0 && selectedVillage ? <p className="mt-1 text-xs text-muted-foreground">Kode pos untuk wilayah ini tidak tersedia di data; silakan isi manual.</p> : null}
       </FieldShell>
 
       <FieldShell label="Detail Alamat" error={errors.addressDetail?.message} className="md:col-span-2">
