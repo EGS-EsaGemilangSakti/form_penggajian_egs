@@ -9,11 +9,12 @@ import toast from 'react-hot-toast';
 import { MIN_ACCOUNT_VALIDATION_SCORE } from '../../constants/accountValidation';
 import { BANKS } from '../../constants/banks';
 import { getPositionsForPlacement } from '../../constants/placements';
+import { startPayrollForm } from '../../services/api';
 import { useSubmitPayroll } from '../../hooks/useSubmitPayroll';
 import { useValidateBank } from '../../hooks/useValidateBank';
 import { payrollSchema } from '../../schemas/payrollSchema';
 import type { PayrollFormValues } from '../../types/payroll';
-import { toDisplayDate, nowIso } from '../../utils/formatters';
+import { toDisplayDate } from '../../utils/formatters';
 import { sanitizeText } from '../../utils/sanitize';
 import { fileToBase64Payload } from '../../utils/validators';
 import { AccountNumberField } from '../fields/AccountNumberField';
@@ -165,7 +166,7 @@ function getEmptyFormValues(): DefaultValues<PayrollFormValues> {
     ownershipStatus: '',
     dataAgreement: false,
     website: '',
-    formStartedAt: nowIso(),
+    formSessionToken: '',
   };
 }
 
@@ -344,6 +345,18 @@ export function PayrollForm() {
   const isSubmitLoading = isSubmitting || submitMutation.isPending;
 
   useEffect(() => {
+    let active = true;
+    startPayrollForm(window.location.origin)
+      .then(({ token }) => {
+        if (active) setValue('formSessionToken', token, { shouldValidate: true });
+      })
+      .catch(() => {
+        if (active) toast.error('Sesi formulir gagal dimulai. Muat ulang halaman dan coba lagi.');
+      });
+    return () => { active = false; };
+  }, [setValue]);
+
+  useEffect(() => {
     const subscription = watch((values) => {
       if (skipDraftPersistRef.current) return;
       savePersistedDraft(currentStep, values);
@@ -444,7 +457,6 @@ export function PayrollForm() {
       if (!ktp || !familyCard || !selectedBank) throw new Error('Data belum lengkap');
       const payload = {
         origin: window.location.origin,
-        submittedAt: nowIso(),
         website: sanitizeText(values.website || ''),
         data: {
           email: values.email,
@@ -493,7 +505,7 @@ export function PayrollForm() {
           accountOwner: values.accountOwner,
           accountValidation: values.accountValidation,
           ownershipStatus: values.ownershipStatus,
-          formStartedAt: values.formStartedAt,
+          formSessionToken: values.formSessionToken,
           bank: selectedBank,
         },
         files: {

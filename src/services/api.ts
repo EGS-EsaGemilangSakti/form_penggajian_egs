@@ -24,6 +24,10 @@ export function submitPayroll(payload: PayrollSubmitPayload): Promise<ApiRespons
   return postJson<ApiResponse>({ action: 'submitPayroll', payload });
 }
 
+export function startPayrollForm(origin: string): Promise<{ success: boolean; token: string }> {
+  return postJson<{ success: boolean; token: string }>({ action: 'startPayrollForm', payload: { origin } });
+}
+
 export function validateBankAccount(payload: BankValidationRequest): Promise<BankValidationResponse> {
   return postJson<BankValidationResponse>({ action: 'validateBankAccount', payload });
 }

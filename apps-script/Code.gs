@@ -86,7 +86,7 @@ const ALLOWED_FIELDS = [
   'accountOwner',
   'accountValidation',
   'ownershipStatus',
-  'formStartedAt',
+  'formSessionToken',
   'bank'
 ];
 const PLACEMENTS = ['JNT CARGO CIREBON', 'MONDE', 'JNT SEMARANG', 'JNT TEGAL', 'JNT PATI', 'JNT EXPRESS MEDAN', 'JNT SMQ 05', 'JNT SMQ 99', 'OB HQ', 'SPRINTER JET JKT', 'GO TO BALI', 'CARGO BKI', 'CARGO LAMONGAN', 'JNT CARGO SURABAYA', 'JNT CARGO LAMPUNG', 'JNT EXPRESS LAMPUNG', 'JNT EXPRESS PEKANBARU', 'JNT CARGO PKU', 'JNT JKM CARGO CAKUNG', 'JNT CARGO KOSAMBI', 'JNT PALANGKARAYA', 'MEDQUEST', 'PT BIYAN BEKASI', 'BIYAN SECURITY', 'LAZADA', 'PT.BLITZ ELECTRIC', 'J&T CARGO Pontianak 99A', 'CARGO BANJARMASIN', 'CARGO SAMARINDA', 'CARGO BALIKPAPAN', 'PAXEL SPRINTER', 'J&T EXPRESS BALIKPAPAN'];
@@ -140,6 +140,10 @@ function doPost(e) {
       return createResponse(validateBankAccount(payload));
     }
 
+    if (action === 'startPayrollForm') {
+      return createResponse(createPayrollFormSession());
+    }
+
     if (action === 'listProvinces') {
       return createResponse({ success: true, message: 'Success', data: fetchRegionalAll('/provinces', {}) });
     }
@@ -180,7 +184,7 @@ function handleSubmitPayroll(payload) {
   if (sanitizeInput(payload.website || '') !== '') {
     throw new Error('Validation failed');
   }
-  validateTimestamp(payload.submittedAt, payload.data && payload.data.formStartedAt);
+  validatePayrollFormSession(payload.data && payload.data.formSessionToken);
   const data = validatePayload(payload.data || {});
   const backendValidation = validateBankAccount({
     origin: payload.origin,
@@ -672,12 +676,21 @@ function rejectUnknownFields(object, allowedFields) {
   });
 }
 
-function validateTimestamp(submittedAt, formStartedAt) {
-  const submitted = new Date(submittedAt).getTime();
-  const started = new Date(formStartedAt).getTime();
-  const now = Date.now();
-  if (!submitted || !started || Math.abs(now - submitted) > 10 * 60 * 1000 || submitted < started || submitted - started < 1500) {
-    throw new Error('Timestamp tidak valid');
+function createPayrollFormSession() {
+  const token = Utilities.getUuid();
+  CacheService.getScriptCache().put('payroll-form-session:' + token, String(Date.now()), 21600);
+  return { success: true, token: token };
+}
+
+function validatePayrollFormSession(token) {
+  if (typeof token !== 'string' || !/^[0-9a-f-]{36}$/i.test(token)) {
+    throw new Error('Sesi formulir tidak valid. Muat ulang halaman dan coba lagi.');
+  }
+  const cache = CacheService.getScriptCache();
+  const started = Number(cache.get('payroll-form-session:' + token));
+  const elapsed = Date.now() - started;
+  if (!started || elapsed < 1500 || elapsed > 21600000) {
+    throw new Error('Sesi formulir kedaluwarsa. Muat ulang halaman dan coba lagi.');
   }
 }
 

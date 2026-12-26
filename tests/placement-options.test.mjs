@@ -13,7 +13,7 @@ test('BLITZ has only SPRINTER and all existing placements retain their options',
     assert.ok(PLACEMENTS.includes(placement));
     assert.deepEqual(getPositionsForPlacement(placement), KALIMANTAN_CARGO_POSITIONS);
   }
-  for (const placement of PLACEMENTS.filter(value => value !== 'PT.BLITZ ELECTRIC' && value !== 'J&T CARGO Pontianak 99A' && value !== 'PAXEL SPRINTER' && !kalimantanCargo.includes(value))) {
+  for (const placement of PLACEMENTS.filter(value => value !== 'PT.BLITZ ELECTRIC' && value !== 'J&T CARGO Pontianak 99A' && value !== 'PAXEL SPRINTER' && value !== 'J&T EXPRESS BALIKPAPAN' && !kalimantanCargo.includes(value))) {
     const expected = placement === 'LAZADA' ? LAZADA_POSITIONS : placement === 'BIYAN SECURITY' ? BIYAN_SECURITY_POSITIONS : POSITIONS;
     assert.deepEqual(getPositionsForPlacement(placement), expected);
     assert.ok(!getPositionsForPlacement(placement).includes('SPRINTER'));

@@ -81,12 +81,11 @@ export interface PayrollFormValues {
   powerOfAttorneyFile?: FileList;
   dataAgreement: boolean;
   website?: string;
-  formStartedAt: string;
+  formSessionToken: string;
 }
 
 export interface PayrollSubmitPayload {
   origin: string;
-  submittedAt: string;
   website: string;
   data: Omit<PayrollFormValues, 'ktpFile' | 'familyCardFile' | 'powerOfAttorneyFile' | 'dataAgreement' | 'bankCode' | 'bankName'> & {
     bank: BankOption;

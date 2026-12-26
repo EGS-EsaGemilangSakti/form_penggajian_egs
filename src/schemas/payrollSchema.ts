@@ -104,7 +104,7 @@ export const payrollSchema = z
     powerOfAttorneyFile: z.custom<FileList>().optional(),
     dataAgreement: z.literal(true, { errorMap: () => ({ message: 'Pernyataan wajib disetujui' }) }),
     website: z.string().optional(),
-    formStartedAt: z.string().min(1),
+    formSessionToken: z.string().min(1, 'Sesi formulir belum siap. Muat ulang halaman dan coba lagi.'),
   })
   .superRefine((data, ctx) => {
     if (!data.addressKtpSameAsDomicile) {
